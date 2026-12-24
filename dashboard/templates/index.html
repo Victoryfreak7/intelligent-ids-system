@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOC IDS Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Security Operations Center</p>
+        <h1>Intelligent Intrusion Detection System</h1>
+        <p class="subtext">Continuous behavior profiling with unsupervised anomaly detection for zero-day threat discovery.</p>
+        <div class="pipeline-status">
+          <span id="pipelineStatus" class="status-pill stopped">Stopped</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="startBtn">Start Stream</button>
+        <button id="stopBtn" class="secondary">Stop Stream</button>
+      </div>
+    </header>
+
+    <section class="metric-grid">
+      <article class="metric-card">
+        <span>Packets/sec</span>
+        <strong id="ppsValue">0</strong>
+      </article>
+      <article class="metric-card">
+        <span>Bytes/sec</span>
+        <strong id="bpsValue">0</strong>
+      </article>
+      <article class="metric-card">
+        <span>Alerts</span>
+        <strong id="alertValue">0</strong>
+      </article>
+      <article class="metric-card critical">
+        <span>Critical</span>
+        <strong id="criticalValue">0</strong>
+      </article>
+    </section>
+
+    <section class="chart-grid">
+      <article class="panel">
+        <div class="panel-title">Live Traffic Volume</div>
+        <div class="chart-shell chart-shell-standard">
+          <canvas id="trafficChart"></canvas>
+        </div>
+      </article>
+      <article class="panel">
+        <div class="panel-title">Anomaly Trend</div>
+        <div class="chart-shell chart-shell-standard">
+          <canvas id="anomalyChart"></canvas>
+        </div>
+      </article>
+      <article class="panel full-width">
+        <div class="panel-title">Behavior Clustering Output</div>
+        <div class="chart-shell chart-shell-wide">
+          <canvas id="clusterChart"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="table-header">
+        <div class="panel-title">Intrusion Alerts</div>
+        <select id="severityFilter">
+          <option value="">All Severities</option>
+          <option value="LOW">LOW</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="HIGH">HIGH</option>
+          <option value="CRITICAL">CRITICAL</option>
+        </select>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Source IP</th>
+              <th>Destination IP</th>
+              <th>Protocol</th>
+              <th>Score</th>
+              <th>Severity</th>
+              <th>Rationale</th>
+            </tr>
+          </thead>
+          <tbody id="alertTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

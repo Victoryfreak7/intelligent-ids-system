@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+data/generated/*.json
+data/generated/*.csv
+data/models/*.joblib
+data/alerts/*.json

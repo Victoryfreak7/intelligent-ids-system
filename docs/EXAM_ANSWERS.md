@@ -1,0 +1,23 @@
+# Exam Answers
+
+## 10-Mark Answer
+
+An Intelligent Intrusion Detection System for zero-day threat detection is a behavioral security system that learns normal network activity and flags deviations as anomalies. Traditional IDS solutions depend on static signatures and known attack patterns, so they fail to identify new or modified attacks. In contrast, this IDS uses unsupervised machine learning because zero-day threats are unlabeled and unknown before they occur.
+
+The architecture contains four major layers. First, the data acquisition layer captures packets using Scapy in promiscuous mode or replays PCAP files. Second, the feature engineering layer converts packets into network flows and extracts features such as flow duration, packets per second, bytes per second, inter-arrival time, protocol type, TCP flags, packet length variance, and source-destination behavior. Third, the machine learning layer uses K-Means clustering to profile normal traffic patterns and Isolation Forest to compute anomaly scores. Isolation Forest is effective because anomalous points are rare and can be isolated using fewer random splits. Finally, the detection engine combines model outputs and assigns severity levels such as low, medium, high, and critical.
+
+This approach reduces false positives by combining multiple indicators instead of relying on one rigid rule. A real-time SOC dashboard improves usability by showing traffic metrics, anomaly trends, and filtered alerts for analyst triage. Therefore, the system is suitable for zero-day detection, alert fatigue reduction, and enterprise SOC monitoring.
+
+## 15-Mark Answer
+
+Traditional intrusion detection systems mainly use signature matching. This approach is effective only when the attack pattern is already known and encoded into rules. In modern enterprise networks, attackers constantly modify their techniques, so signature-only IDS fails to detect zero-day threats. Another major drawback is alert fatigue. Large numbers of low-quality alerts overwhelm SOC analysts and delay incident response. To overcome these limitations, an intelligent IDS can be designed using behavior analysis and unsupervised machine learning.
+
+The first layer is data acquisition. Packets are captured live from the network using Scapy in promiscuous mode. For testing and research, PCAP replay or synthetic traffic generation can be used. The second layer is feature engineering. Instead of using individual packets directly, the system aggregates them into flows. Flow-based analysis captures behavior over time and is more suitable for anomaly detection. Important features include flow duration, packets per second, bytes per second, inter-arrival time statistics, protocol information, TCP SYN/ACK/FIN flag ratios, packet length variance, number of destination ports contacted, and source-destination communication patterns.
+
+These features are normalized using MinMaxScaler before being fed to the machine learning models. The third layer is the unsupervised ML layer. K-Means clustering is used to group similar normal behaviors into clusters. Each cluster may represent common usage patterns such as web browsing, DNS queries, or internal server communication. Isolation Forest is used to detect anomalies. It constructs random trees and isolates observations. Since anomalies are rare and different from normal traffic, they require fewer splits to isolate and therefore obtain higher anomaly scores.
+
+The fourth layer is the detection and decision engine. Outputs from K-Means and Isolation Forest are combined into a single anomaly score. A severity mapping process then assigns alerts into low, medium, high, and critical categories. Low alerts may correspond to minor deviations such as large downloads. Medium alerts indicate suspicious but not critical behavior. High alerts typically resemble port scanning with many ports contacted. Critical alerts indicate severe anomalies such as DDoS spikes or brute-force attempts.
+
+To support SOC operations, the system includes a real-time dashboard built with Flask and Chart.js. The dashboard displays packets per second, bytes per second, anomaly trends, clustering output, and an alert table with severity filtering. Critical alerts are highlighted visually to improve analyst response time.
+
+This system addresses important research gaps. First, it supports zero-day detection because it learns normal behavior instead of waiting for signatures. Second, it reduces alert fatigue by assigning severity intelligently and suppressing minor anomalies. Third, it improves usability through real-time visualization and analyst-friendly triage. Compared with signature IDS, this approach is more adaptive, scalable, and practical for enterprise monitoring.
