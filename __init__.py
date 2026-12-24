@@ -1,0 +1,2 @@
+"""Intelligent IDS dashboard package."""
+

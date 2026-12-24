@@ -1,0 +1,20 @@
+```mermaid
+flowchart TD
+  S["Start"] --> A["Capture or simulate packets"]
+  A --> B["Extract flow features"]
+  B --> C["Scale features"]
+  C --> D["KMeans cluster prediction"]
+  C --> E["Isolation Forest scoring"]
+  D --> F["Combine anomaly score"]
+  E --> F
+  F --> G{"Severity?"}
+  G -->|Low| H["Store LOW alert"]
+  G -->|Medium| I["Store MEDIUM alert"]
+  G -->|High| J["Store HIGH alert"]
+  G -->|Critical| K["Store CRITICAL alert"]
+  H --> L["Render dashboard"]
+  I --> L
+  J --> L
+  K --> L
+```
+

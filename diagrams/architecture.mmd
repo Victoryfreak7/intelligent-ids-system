@@ -1,0 +1,12 @@
+```mermaid
+flowchart LR
+  A["Data Acquisition<br/>Scapy / Simulation"] --> B["Feature Engineering<br/>Flows, IAT, Flags, Variance"]
+  B --> C["Normalization<br/>MinMaxScaler"]
+  C --> D["KMeans<br/>Behavior Clusters"]
+  C --> E["Isolation Forest<br/>Anomaly Scoring"]
+  D --> F["Detection Engine<br/>Combine Scores"]
+  E --> F
+  F --> G["Alert Engine<br/>Severity Scoring"]
+  G --> H["SOC Dashboard<br/>Charts and Alert Table"]
+```
+

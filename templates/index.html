@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security Summary Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="page-glow"></div>
+  <main class="dashboard-shell">
+    <section class="dashboard-frame">
+      <div class="frame-strip"></div>
+
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">Security Operations Center</p>
+          <h1>Security Summary Dashboard</h1>
+          <p class="lede">A simple, real-time view of what the system is seeing, what looks risky, and what action should be taken next.</p>
+        </div>
+        <div class="header-status">
+          <div class="status-box">
+            <span>Capture Mode</span>
+            <strong>{{ status.mode }}</strong>
+          </div>
+          <div class="status-box">
+            <span>KMeans Clusters</span>
+            <strong>{{ metadata.best_k or "auto" }}</strong>
+          </div>
+          <div class="status-box">
+            <span>Trust Threshold</span>
+            <strong>{{ trust_threshold }}</strong>
+          </div>
+        </div>
+      </header>
+
+      <section class="top-controls">
+        <label>
+          <span>Alert Filter</span>
+          <select id="severityFilter">
+            <option value="">All severities</option>
+            <option value="LOW">LOW</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="HIGH">HIGH</option>
+            <option value="CRITICAL">CRITICAL</option>
+          </select>
+        </label>
+        <label>
+          <span>Traffic Scenario</span>
+          <select id="profileInput" name="profile">
+            <option value="normal">Normal traffic</option>
+            <option value="scan">Port scan</option>
+            <option value="bruteforce">Brute-force</option>
+            <option value="ddos">Traffic spike / DDoS</option>
+          </select>
+        </label>
+        <label>
+          <span>Packets To Test</span>
+          <input id="countInput" name="count" type="number" min="1" max="500" value="32">
+        </label>
+        <label>
+          <span>Trust Policy Threshold</span>
+          <input id="trustThresholdInput" type="number" step="0.01" min="0" max="1" value="{{ trust_threshold }}">
+        </label>
+      </section>
+
+      <section class="summary-banner">
+        <div>
+          <p class="banner-label">Plain English Status</p>
+          <h2 id="riskHeadline">System is monitoring traffic normally.</h2>
+        </div>
+        <p id="riskExplanation">Numbers and charts below update automatically. If traffic becomes unusual, this banner will explain the situation in simple words.</p>
+      </section>
+
+      <section class="metric-grid">
+        <article class="metric-card primary">
+          <p class="metric-label">Traffic Speed</p>
+          <strong id="packetsValue">0</strong>
+          <span class="metric-unit">Packets / sec</span>
+          <p class="metric-note" id="packetsNote">How many packets are moving through the system right now.</p>
+        </article>
+        <article class="metric-card">
+          <p class="metric-label">Traffic Size</p>
+          <strong id="bytesValue">0</strong>
+          <span class="metric-unit">Bytes / sec</span>
+          <p class="metric-note" id="bytesNote">How much data volume the network is carrying right now.</p>
+        </article>
+        <article class="metric-card">
+          <p class="metric-label">All Stored Alerts</p>
+          <strong id="alertsValue">0</strong>
+          <span class="metric-unit">Alerts</span>
+          <p class="metric-note" id="alertsNote">Every suspicious event currently kept in memory for review.</p>
+        </article>
+        <article class="metric-card danger">
+          <p class="metric-label">Urgent Alerts</p>
+          <strong id="criticalValue">0</strong>
+          <span class="metric-unit">Critical</span>
+          <p class="metric-note" id="criticalNote">The events that need the fastest response.</p>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel chart-panel wide">
+          <div class="panel-head">
+            <div>
+              <p class="panel-label">Live Activity</p>
+              <h3>Traffic and anomaly trends</h3>
+            </div>
+            <p class="panel-help">If both lines rise sharply together, the network is behaving unusually.</p>
+          </div>
+          <div class="chart-stack">
+            <div class="chart-card">
+              <p class="chart-title">Traffic Volume</p>
+              <canvas id="trafficChart" height="110"></canvas>
+            </div>
+            <div class="chart-card">
+              <p class="chart-title">Risk Trend</p>
+              <canvas id="anomalyChart" height="110"></canvas>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-label">Behavior View</p>
+              <h3>Traffic profile mix</h3>
+            </div>
+            <p class="panel-help" id="clusterHint">Shows how the model is grouping network behavior.</p>
+          </div>
+          <canvas id="clusterChart" height="250"></canvas>
+        </article>
+      </section>
+
+      <section class="content-grid lower-grid">
+        <article class="panel action-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-label">Quick Test</p>
+              <h3>Run a traffic scenario</h3>
+            </div>
+          </div>
+          <form id="injectForm" class="panel-form">
+            <button id="injectRunBtn" type="submit" class="primary-btn">Run Detection Test</button>
+            <p id="injectStatus" class="status-text">Choose a scenario above and click the button to create a fresh example.</p>
+          </form>
+        </article>
+
+        <article class="panel action-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-label">Trust Analysis</p>
+              <h3>Upload user activity data</h3>
+            </div>
+          </div>
+          <div class="trust-upload">
+            <input id="trustCsvInput" type="file" accept=".csv">
+            <div class="button-row">
+              <button type="button" id="trainTrustBtn" class="primary-btn">Train Model</button>
+              <button type="button" id="predictTrustBtn" class="ghost-btn">Predict CSV</button>
+              <button type="button" id="policyTrustBtn" class="ghost-btn">Apply Threshold</button>
+            </div>
+            <p id="trustStatus" class="status-text">Upload a CSV to train trust scoring and access decisions.</p>
+          </div>
+          <div class="trust-summary">
+            <div class="trust-card">
+              <span>Model Accuracy</span>
+              <strong id="trustAccuracy">--</strong>
+            </div>
+            <div class="trust-card">
+              <span>Trusted</span>
+              <strong id="trustedCount">0</strong>
+            </div>
+            <div class="trust-card">
+              <span>Restricted</span>
+              <strong id="restrictedCount">0</strong>
+            </div>
+          </div>
+          <canvas id="trustChart" height="110"></canvas>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-label">Manual Trust Check</p>
+            <h3>Enter one user record and get a decision</h3>
+          </div>
+          <p class="panel-help">Higher login failures, request rate, and device/location risk usually reduce trust.</p>
+        </div>
+        <form id="manualTrustForm" class="manual-grid">
+          <label><span>Failed Logins</span><input id="failed_logins" type="number" min="0" value="1"></label>
+          <label><span>Session Duration</span><input id="session_duration" type="number" min="0" value="12"></label>
+          <label><span>Requests / Min</span><input id="requests_per_min" type="number" min="0" value="40"></label>
+          <label><span>Sensitive Actions</span><input id="sensitive_actions" type="number" min="0" value="1"></label>
+          <label><span>Device Risk</span><input id="device_risk" type="number" min="0" max="10" value="2"></label>
+          <label><span>Location Risk</span><input id="location_risk" type="number" min="0" max="10" value="2"></label>
+          <div class="manual-actions">
+            <button id="manualTrustBtn" type="submit" class="primary-btn">Predict Trust</button>
+            <p id="singleTrustStatus" class="status-text">Fill in these values and the system will explain whether access should be trusted or restricted.</p>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-label">Alert Table</p>
+            <h3>Latest intrusion events</h3>
+          </div>
+          <p class="panel-help">Critical rows are the highest priority. Low rows are usually worth monitoring, not panicking over.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Source</th>
+                <th>Destination</th>
+                <th>Protocol</th>
+                <th>Score</th>
+                <th>Severity</th>
+                <th>What It Means</th>
+              </tr>
+            </thead>
+            <tbody id="alertsTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
